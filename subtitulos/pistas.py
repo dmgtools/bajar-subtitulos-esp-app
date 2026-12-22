@@ -146,9 +146,11 @@ def pistas_mkv(path):
                 f.seek(s, 1); continue
             fin = f.tell() + s
             while f.tell() < fin:
-                _eid(f); s2 = _vint(f)
+                j = _eid(f); s2 = _vint(f)
                 if s2 is None:
                     raise ArchivoInvalido(tr('pista sin tamaño'))
+                if j != 0xAE:        # no es una pista: el CRC-32 que ffmpeg pone delante, o relleno
+                    f.seek(s2, 1); continue
                 fin_t = f.tell() + s2
                 t = {'lang': 'eng', 'ietf': '', 'name': '', 'forced': 0, 'codec': ''}
                 while f.tell() < fin_t:

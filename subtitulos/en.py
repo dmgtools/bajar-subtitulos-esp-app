@@ -67,6 +67,8 @@ TEXTOS = {
     'tabla de muestras MP4 demasiado grande': 'MP4 sample table too large',
     'muestra de subtítulo MP4 demasiado grande': 'MP4 subtitle sample too large',
     'aviso': 'warning',
+    '  {n} candidatos descartados: no son de la serie «{serie}»':
+        '  {n} candidates discarded: not from the series “{serie}”',
     '  opensubtitles.com (último recurso): {n} candidatos en español':
         '  opensubtitles.com (last resort): {n} Spanish candidates',
     '  opensubtitles.com: quedan {n} descargas por hoy': '  opensubtitles.com: {n} downloads left today',

@@ -3,6 +3,19 @@
 English version of the release notes, shown by the app when it is in English. Earlier versions are
 only in Spanish: see [CHANGELOG.md](CHANGELOG.md).
 
+## 3.0.5
+
+- **Subtitles from another series are no longer saved.** When OpenSubtitles does not have the series you are
+  looking for, it answers with the same episode number of other ones, and sometimes a completely unrelated
+  subtitle was saved. The series is now checked before anything is downloaded, and *Details* says how many were
+  discarded. If none is valid, nothing is saved.
+- **Series with numbers in the title** (“24”, “1923”, “The 100”…): with names such as `24 [HDTV][Cap.106].mkv`,
+  the title was mistaken for a date, a year or an episode, and another series was searched for.
+- **Subtitles embedded in videos made with ffmpeg**: in some `.mkv` files they were not seen, and were searched
+  for on the internet needlessly.
+- If you already have a wrong subtitle, turn on *Redo even if they already have a subtitle* in Settings and search again: a copy of
+  the old one is kept.
+
 ## 3.0.4
 
 - **The project has a new address on GitHub**: it is now at `github.com/dmgtools/bajar-subtitulos-esp-app`, and

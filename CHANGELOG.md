@@ -1,5 +1,18 @@
 # Cambios
 
+## 3.0.5
+
+- **Ya no se guardan subtítulos de otra serie.** Cuando OpenSubtitles no tiene la serie buscada, responde con
+  el mismo número de episodio de otras, y a veces se guardaba uno que no tenía nada que ver. Ahora se comprueba
+  la serie antes de descargar nada, y *Detalles* dice cuántos se han descartado. Si no queda ninguno válido, no se
+  guarda nada.
+- **Series con números en el título** («24», «1923», «The 100»…): con nombres como `24 [HDTV][Cap.106].mkv`, el
+  título se confundía con una fecha, un año o un episodio, y se buscaba otra serie.
+- **Subtítulos incrustados en vídeos creados con ffmpeg**: en algunos `.mkv` no se veían, y se buscaban en
+  internet sin necesidad.
+- Si ya tienes un subtítulo equivocado, activa *Rehacer aunque ya tengan subtítulo* en Configuración y vuelve a
+  buscarlo: del anterior se guarda una copia.
+
 ## 3.0.4
 
 - **El proyecto cambia de dirección en GitHub**: ahora está en `github.com/dmgtools/bajar-subtitulos-esp-app`, y

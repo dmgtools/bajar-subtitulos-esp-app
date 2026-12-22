@@ -33,8 +33,8 @@ sys.path.insert(0, str(RAIZ))
 import bajar_subs  # noqa: E402
 from babelfish import Language  # noqa: E402
 from subliminal.subtitle import Subtitle  # noqa: E402
-from subliminal.video import Movie  # noqa: E402
-from subtitulos import nucleo  # noqa: E402
+from subliminal.video import Episode, Movie, Video  # noqa: E402
+from subtitulos import nucleo, pistas  # noqa: E402
 from subtitulos.opciones import Opciones  # noqa: E402
 
 ESPERADO = Path(__file__).resolve().parent / 'esperado'
@@ -471,6 +471,137 @@ class UltimoRecurso(ConSimulacion):
                               ('Discarding provider addic7ed', True)):
             registro = logging.LogRecord('subliminal', logging.ERROR, '', 0, mensaje, None, None)
             self.assertEqual(filtro.filter(registro), pasa)
+
+
+class SubOrg(SubFalso):
+    """Como los de opensubtitles.org: series_name es la serie y series_title, el episodio."""
+    movie_kind = 'episode'
+
+    def __init__(self, sid, serie, release, texto=CAST, matched_by='fulltext', idioma='spa'):
+        super().__init__('opensubtitles', sid, texto, set(), idioma)
+        self.series_name, self.series_title = serie, 'Título del episodio'
+        self.movie_release_name, self.filename, self.matched_by = release, '', matched_by
+
+
+class SubCom(SubFalso):
+    """Como los de opensubtitles.com: series_title es la serie."""
+    movie_kind = 'episode'
+
+    def __init__(self, sid, serie, release, coincidencias=(), idioma='spa'):
+        super().__init__('opensubtitlescom', sid, CAST, set(coincidencias), idioma)
+        self.series_title, self.release, self.file_name = serie, release, ''
+
+
+class SerieDelVideo(unittest.TestCase):
+    """De qué serie y episodio es el vídeo, según el nombre del archivo."""
+
+    def test_identificar(self):
+        for ruta, esperado in {
+            # Un título de números no es una fecha, un episodio ni un año, y la carpeta no es la serie.
+            '/Videos/10 10 10 [HDTV][Temporada 1]/10 10 10 [HDTV 720p][Cap.106].mkv': ('10 10 10', 1, [6]),
+            '/Videos/10 10 10 [HDTV][Temporada 1]/Cap.106.mkv': ('10 10 10', 1, [6]),
+            '/Videos/10.10.10.1x06.mkv': ('10 10 10', 1, [6]),
+            '/Videos/24 [HDTV][Cap.106].mkv': ('24', 1, [6]),
+            '/Videos/1923 [HDTV 720p][Cap.102].mkv': ('1923', 1, [2]),
+            '/Videos/The 100 [Cap.302].mkv': ('The 100', 3, [2]),
+            # Los nombres corrientes, como siempre.
+            '/Videos/Una Serie - FULL/Una.Serie.S02E03.1080p.mkv': ('Una Serie', 2, [3]),
+            '/Videos/Una Serie/Una.Serie.S02E03E04.mkv': ('Una Serie', 2, [3, 4]),
+            '/Videos/Una Serie/Season 2/Una Serie E05.mkv': ('Una Serie', 2, [5]),
+            '/Videos/Una Serie/Temporada 2/Cap.205.mkv': ('Una Serie', 2, [5]),
+        }.items():
+            with self.subTest(ruta):
+                video = Video.fromname(ruta)
+                nucleo.identificar_episodio(video, Path(ruta))
+                self.assertEqual((video.series, video.season, video.episodes), esperado)
+
+
+class DeLaSerie(unittest.TestCase):
+    """Los subtítulos de otra serie se descartan antes de descargarlos."""
+
+    def quedan(self, serie, *subs):
+        return [s.id for s in nucleo.de_la_serie(list(subs), Episode('x.mkv', serie, 1, 6))]
+
+    def test_otras_series_fuera(self):
+        self.assertEqual(self.quedan('10 10 10', SubOrg('mal1', '10 Monkeys', '10.Monkeys.S01E06.HDTV'),
+                                     SubOrg('bien', '10 10 10', '10.10.10.S01E06.WEB'),
+                                     SubCom('mal2', 'The Pitt', 'The.Pitt.S01E06.12.00.P.M')), ['bien'])
+
+    def test_la_web_no_tiene_la_serie(self):
+        self.assertEqual(self.quedan('Serie Rara', SubOrg('a', 'The Pitt', 'The.Pitt.S01E06'),
+                                     SubCom('b', 'Dark', 'Dark.S01E06')), [])
+
+    def test_titulo_traducido(self):
+        # Lo lleva un release: vale también para los demás de esa serie, no para otra parecida.
+        self.assertEqual(self.quedan('La casa de papel', SubOrg('a', 'Money Heist', 'Money.Heist.S01E06'),
+                                     SubOrg('b', 'Money Heist', 'La.casa.de.papel.S01E06'),
+                                     SubOrg('c', 'Money Heist: Korea', 'money.heist.korea.s01e06')), ['a', 'b'])
+        # La web solo responde con una serie: es el título original.
+        self.assertEqual(self.quedan('Perdidos', SubOrg('a', 'Lost', 'Lost.S01E06'),
+                                     SubOrg('b', 'Lost', 'lost.106')), ['a', 'b'])
+
+    def test_diferencias_sin_importancia(self):
+        for serie, web in (('The Office US', 'The Office'), ('Anatomía de Grey', 'Anatomia de Grey'),
+                           ('Los Soprano', 'Los Sopranos'), ("Marvels Agents", "Marvel's Agents")):
+            with self.subTest(serie):
+                self.assertEqual(self.quedan(serie, SubOrg('a', web, ''), SubOrg('b', 'Otra', '')), ['a'])
+
+    def test_mismo_archivo(self):
+        """El hash del vídeo identifica el archivo aunque el nombre no diga la serie."""
+        self.assertEqual(self.quedan('Videos', SubOrg('a', 'Dark', 'Dark.S01E06', matched_by='moviehash'),
+                                     SubCom('b', 'Lost', 'Lost.S01E06', {'hash'}),
+                                     SubOrg('c', 'The Pitt', 'The.Pitt.S01E06')), ['a', 'b'])
+
+    def test_pelicula_no_es_un_episodio(self):
+        peli = SubCom('a', 'None', '10.10.The.Day.2023')
+        peli.movie_kind = 'movie'
+        self.assertEqual(self.quedan('10 10 10', peli), [])
+
+    def test_otros_proveedores_y_peliculas_sin_cambios(self):
+        self.assertEqual(self.quedan('Dark', SubFalso('addic7ed', 'x', CAST, set(), 'spa')), ['x'])
+        subs = [SubOrg('a', 'Lost', 'Lost.S01E06')]
+        self.assertEqual(nucleo.de_la_serie(subs, Movie('p.mkv', 'Una película')), subs)
+
+
+class SubtituloDeOtraSerie(ConSimulacion):
+    def test_no_se_descarga_ni_se_guarda(self):
+        """La web solo tiene ese número de episodio de otras series."""
+        class PoolOtras(PoolFalso):
+            bajados = []
+
+            def list_subtitles(self, video, languages):
+                idioma = next(iter(languages)).alpha3
+                return [SubOrg('a', 'The Pitt', 'The.Pitt.S01E06', CAST if idioma == 'spa' else ENG, idioma=idioma),
+                        SubOrg('b', '10 Monkeys', '10.Monkeys.S01E06', CAST2 if idioma == 'spa' else ENG,
+                               idioma=idioma)]
+
+            def download_subtitle(self, sub):
+                PoolOtras.bajados.append(sub.id)
+                return super().download_subtitle(sub)
+        ruta = self.videos / '10 10 10 [HDTV 720p][Cap.106].avi'
+        ruta.write_bytes(b'\0' * 2048)
+        g = Grabadora()
+        with mock.patch.object(nucleo, 'ProviderPool', PoolOtras), \
+                mock.patch.object(nucleo, 'scan_video', Video.fromname):
+            r = nucleo.procesar(ruta, eventos=g, credenciales={})
+        self.assertEqual([x.estado for x in r], ['NO ENCONTRADO'])
+        self.assertEqual(PoolOtras.bajados, [])
+        self.assertFalse(ruta.with_suffix('.srt').exists())
+        self.assertEqual(g.lineas.count('  2 candidatos descartados: no son de la serie «10 10 10»'), 2)
+
+
+class MkvDeFfmpeg(ConSimulacion):
+    def test_crc_delante_de_las_pistas(self):
+        """ffmpeg pone un CRC-32 al principio de la lista de pistas: no es una pista."""
+        original = (self.videos / 'c_incrustado.mkv').read_bytes()
+        i = original.index(b'\x16\x54\xae\x6b')
+        n = int.from_bytes(original[i + 5:i + 12], 'big')
+        crc = b'\xbf\x84\xcc\x52\x44\x73'
+        ruta = self.videos / 'ffmpeg.mkv'
+        ruta.write_bytes(original[:i + 4] + _tam(n + len(crc)) + crc + original[i + 12:])
+        self.assertEqual([p['num'] for p in pistas.pistas_mkv(ruta)], [1, 2])
+        r = nucleo.procesar(ruta, credenciales={})
+        self.assertEqual([x.estado for x in r], ['CASTELLANO (incrustado)'])
 
 
 class OpcionesValidas(unittest.TestCase):

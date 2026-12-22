@@ -25,8 +25,10 @@ import contextlib
 import itertools
 import json
 import logging
+import re
 import shutil
 import time
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -135,6 +137,95 @@ def episodio_correcto(sub, video):
     return True
 
 
+# Dónde acaba el título en un nombre de archivo o carpeta: el primer corchete o paréntesis, o la marca de
+# temporada y episodio ('S01E06', '1x06', 'Cap.106', 'Temporada 1').
+FIN_TITULO = re.compile(r'[\[(]|(?<![^\W_])(?:s\d{1,2}[ ._-]?e\d|\d{1,2}x\d{2}|cap(?:[ií]tulo)?[ ._-]*\d'
+                        r'|(?:temporada|season)[ ._-]*\d)', re.IGNORECASE)
+
+
+def _antes_de_la_marca(nombre):
+    """(título, resto) de un nombre, o ('', nombre) si no tiene ninguna marca."""
+    m = FIN_TITULO.search(nombre)
+    if not m:
+        return '', nombre
+    return re.sub(r'[\s._-]+', ' ', nombre[:m.start()]).strip(), nombre[m.start():]
+
+
+def identificar_episodio(video, path):
+    """Corrige la serie, la temporada y el episodio que scan_video ha deducido de la ruta completa.
+
+    En la ruta se cuelan las carpetas: "<SERIE> - FULL" convertía la serie en "<SERIE> FULL". Y si el
+    título son números ("10 10 10", "24", "1923"), guessit lo toma por una fecha, un episodio o un año, y
+    la serie acababa siendo una carpeta cualquiera ("Videos"). Manda el nombre del archivo; si no dice la
+    serie, la carpeta que lo contiene."""
+    g = guessit(path.name)
+    if g.get('title') and not isinstance(g.get('season'), list):      # con "The 100 [Cap.302]" lee dos temporadas
+        video.series, video.title = g['title'], g.get('episode_title')
+    else:
+        titulo, resto = _antes_de_la_marca(path.name)
+        if titulo:
+            # Con una palabra en lugar del título, sus números ya no se confunden con el episodio.
+            g = guessit(f'Serie {resto}')
+        else:
+            titulo = next(filter(None, (_antes_de_la_marca(c.name)[0] for c in list(path.parents)[:2])), '')
+        if titulo:
+            video.series, video.title = titulo, g.get('episode_title')
+            video.year = g.get('year')
+    episodios = g.get('episode')
+    if g.get('season') is not None and episodios is not None and isinstance(g['season'], int):
+        video.season = g['season']
+        video.episodes = sorted(episodios) if isinstance(episodios, list) else [episodios]
+
+
+def _clave_serie(nombre):
+    """Título para comparar: sin acentos, signos, artículo inicial, año ni país finales, ni plurales."""
+    sin_acentos = ''.join(c for c in unicodedata.normalize('NFKD', nombre.lower()) if not unicodedata.combining(c))
+    palabras = re.sub(r'[\W_]+', ' ', re.sub(r"['’]", '', sin_acentos).replace('&', ' and ')).split()
+    if len(palabras) > 1 and palabras[0] in ('the', 'a', 'an', 'el', 'la', 'los', 'las'):
+        del palabras[0]
+    while len(palabras) > 1 and re.fullmatch(r'(?:19|20)\d\d|us|uk', palabras[-1]):
+        del palabras[-1]
+    return ' '.join(p[:-1] if len(p) > 3 and p.endswith('s') else p for p in palabras)
+
+
+def _titulo_release(nombre):
+    g = guessit(nombre, {'type': 'episode'})
+    titulo = g.get('title')
+    return titulo if isinstance(titulo, str) else _antes_de_la_marca(nombre)[0]
+
+
+def de_la_serie(candidatos, video):
+    """Los candidatos que son de la serie del vídeo.
+
+    OpenSubtitles (.org y .com) busca por palabras sueltas: si no tiene la serie, devuelve ese mismo
+    número de episodio de otras que se le parecen o no. Se compara el título de la web y el del release. El
+    resto de proveedores ya busca por el título exacto.
+
+    Con el título traducido ("Juego de tronos"), la web lo conoce pero responde con el original ("Game of
+    Thrones"). Se acepta ese original si algún release lleva el traducido o si es la única serie de la
+    respuesta: cuando la web no conoce el título, lo normal es que mezcle varias."""
+    if not isinstance(video, Episode) or not video.series:
+        return candidatos
+    buscadas = {_clave_serie(n) for n in (video.series, *video.alternative_series)}
+    fichas = []
+    for sub in candidatos:
+        # En .org, series_name es la serie y series_title el episodio; en .com, series_title es la serie.
+        web = getattr(sub, 'series_name', None) or (
+            getattr(sub, 'series_title', None) if not hasattr(sub, 'series_name') else None)
+        web = '' if web == 'None' else web          # .com: una película no tiene serie, y llega como 'None'
+        releases = [getattr(sub, a, None) for a in ('movie_release_name', 'release', 'filename', 'file_name')]
+        releases = [r for r in releases if isinstance(r, str) and r.strip()]
+        fichas.append((sub, _clave_serie(web) if web else '',
+                       any(_clave_serie(_titulo_release(r)) in buscadas for r in releases)))
+    validas = {web for _, web, _ in fichas if web in buscadas}
+    validas = validas or {web for _, web, por_release in fichas if web and por_release}
+    if not validas and len(unica := {web for _, web, _ in fichas if web}) == 1:
+        validas = unica
+    return [sub for sub, web, por_release in fichas
+            if por_release or web in validas or not hasattr(sub, 'movie_kind')
+            or getattr(sub, 'matched_by', None) == 'moviehash' or 'hash' in sub.get_matches(video)]
+
+
 def duracion_ok(texto, video):
     dur = getattr(video, 'duration', None)
     fin = ultimo_tiempo(texto)
@@ -219,9 +310,18 @@ class _UltimoRecurso:
             self._detalle(tr('  opensubtitles.com: quedan {n} descargas por hoy', n=self.restantes))
 
 
+def _descartar_otras_series(candidatos, video, detalle):
+    """de_la_serie(), y lo dice en Detalles si ha quitado alguno."""
+    validos = de_la_serie(candidatos, video)
+    if len(validos) < len(candidatos):
+        detalle(tr('  {n} candidatos descartados: no son de la serie «{serie}»', n=len(candidatos) - len(validos),
+                   serie=visible(video.series)))
+    return validos
+
+
 def ingles_proveedores(pool, video, max_descargas=MAX_DESCARGAS, detalle=lambda linea: None, comprobar=_seguir):
     """Busca subtítulos en inglés; descarga por orden de puntuación hasta encontrar uno válido."""
-    candidatos = pool.list_subtitles(video, {Language('eng')})
+    candidatos = _descartar_otras_series(pool.list_subtitles(video, {Language('eng')}), video, detalle)
     candidatos.sort(key=lambda s: compute_score(s, video), reverse=True)
     for sub in candidatos[:max_descargas]:
         comprobar()
@@ -388,13 +488,8 @@ def _recorrer(videos, opciones, eventos, cancelado, comprobar, escribir, anotar,
             buscados += 1
 
             video = scan_video(str(path))
-            # scan_video adivina sobre la ruta completa: una carpeta como "<SERIE> - FULL"
-            # convierte la serie en "<SERIE> FULL" y ningún proveedor encuentra nada.
             if isinstance(video, Episode):
-                g = guessit(path.name)
-                if g.get('title'):
-                    video.series = g['title']
-                    video.title = g.get('episode_title')
+                identificar_episodio(video, path)
             refine(video, refiners=['hash', 'metadata', 'tvdb'])
             comprobar()
             return video
@@ -526,7 +621,7 @@ def _recorrer(videos, opciones, eventos, cancelado, comprobar, escribir, anotar,
             if video is None:
                 return
 
-            candidatos = pool.list_subtitles(video, {Language('spa')})
+            candidatos = _descartar_otras_series(pool.list_subtitles(video, {Language('spa')}), video, detalle)
             comprobar()
             if max_descargas and len(candidatos) > max_descargas:
                 detalle(tr('  {n} candidatos en español: se descargan los {maximo} mejores, alternando proveedores',
@@ -566,7 +661,8 @@ def _recorrer(videos, opciones, eventos, cancelado, comprobar, escribir, anotar,
             revisar(pool, candidatos)
             if not castellanos and ultimo.activo:
                 # Último recurso: opensubtitles.com, solo si los demás no han dado castellano.
-                candidatos = ultimo.list_subtitles(video, {Language('spa')})
+                candidatos = _descartar_otras_series(ultimo.list_subtitles(video, {Language('spa')}), video,
+                                                     detalle)
                 comprobar()
                 if candidatos:
                     detalle(tr('  opensubtitles.com (último recurso): {n} candidatos en español', n=len(candidatos)))
