@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey 
 
 from app import actualizar as act, firma  # noqa: E402
 
-REPO = 'https://github.com/danimagan/bajar-subtitulos-esp-app'
+REPO = 'https://github.com/dmgtools/bajar-subtitulos-esp-app'
 SHA = 'ab' * 32
 _SECRETA = Ed25519PrivateKey.from_private_bytes(b'clave solo para estas pruebas..!')
 CLAVE = base64.b64encode(b'Ed' + b'12345678' + _SECRETA.public_key().public_bytes_raw()).decode()

@@ -39,7 +39,7 @@ from subtitulos.texto import CONTROL
 from . import __version__, firma
 from .plataforma import LINUX, SISTEMA, WINDOWS
 
-REPO = 'danimagan/bajar-subtitulos-esp-app'
+REPO = 'dmgtools/bajar-subtitulos-esp-app'
 URL_API = f'https://api.github.com/repos/{REPO}/releases?per_page=30'   # las más recientes primero
 PREFIJO_PAGINA = f'https://github.com/{REPO}/releases/'
 PREFIJO_DESCARGA = f'https://github.com/{REPO}/releases/download/'

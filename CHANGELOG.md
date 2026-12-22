@@ -1,5 +1,14 @@
 # Cambios
 
+## 3.0.3
+
+- **El proyecto cambia de dirección en GitHub**: ahora está en `github.com/dmgtools/bajar-subtitulos-esp-app`, y
+  ahí busca la app sus actualizaciones y el traductor.
+- **Esta versión hay que instalarla a mano**: si tienes la 3.0.2 o una anterior, descárgala de esa dirección e
+  instálala encima. Solo hace falta una vez: se conservan tu configuración y tus cuentas, y las siguientes
+  vuelven a instalarse desde la app.
+- Por lo demás, la app funciona igual que la 3.0.2.
+
 ## 3.0.2
 
 - **El proyecto cambia de dirección en GitHub**: ahora está en `github.com/danimagan/bajar-subtitulos-esp-app`.

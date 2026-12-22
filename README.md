@@ -15,14 +15,14 @@ Configuración.
 
 ## Descargar
 
-Versión **3.0.2**. Pulsa el botón de tu sistema y se descarga directamente:
+Versión **3.0.3**. Pulsa el botón de tu sistema y se descarga directamente:
 
 | Sistema | Para instalar | Sin instalar |
 |---|---|---|
-| **Windows** 10 y 11 | [![Windows: instalador .exe](https://img.shields.io/badge/Instalador-.exe-0078D4?style=for-the-badge)](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/v3.0.2/BajarSubtitulosESP-3.0.2-windows-instalador.exe) | [![Windows: portable .zip](https://img.shields.io/badge/Portable-.zip-0078D4?style=for-the-badge)](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/v3.0.2/BajarSubtitulosESP-3.0.2-windows-portable.zip) |
-| **Linux**: Ubuntu, Debian, Linux Mint… | [![Linux: paquete .deb](https://img.shields.io/badge/Paquete-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white)](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/v3.0.2/BajarSubtitulosESP-3.0.2-linux-amd64.deb) | |
-| **Linux**: Fedora, AlmaLinux, openSUSE… | [![Linux: paquete .rpm](https://img.shields.io/badge/Paquete-.rpm-51A2DA?style=for-the-badge&logo=fedora&logoColor=white)](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/v3.0.2/BajarSubtitulosESP-3.0.2-linux-x86_64.rpm) | |
-| **Linux**: cualquier distribución | | [![Linux: AppImage](https://img.shields.io/badge/Linux-AppImage-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/v3.0.2/BajarSubtitulosESP-3.0.2-linux-x86_64.AppImage) [![Linux: comprimido .tar.gz](https://img.shields.io/badge/Linux-.tar.gz-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/v3.0.2/BajarSubtitulosESP-3.0.2-linux-x86_64.tar.gz) |
+| **Windows** 10 y 11 | [![Windows: instalador .exe](https://img.shields.io/badge/Instalador-.exe-0078D4?style=for-the-badge)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-windows-instalador.exe) | [![Windows: portable .zip](https://img.shields.io/badge/Portable-.zip-0078D4?style=for-the-badge)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-windows-portable.zip) |
+| **Linux**: Ubuntu, Debian, Linux Mint… | [![Linux: paquete .deb](https://img.shields.io/badge/Paquete-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-amd64.deb) | |
+| **Linux**: Fedora, AlmaLinux, openSUSE… | [![Linux: paquete .rpm](https://img.shields.io/badge/Paquete-.rpm-51A2DA?style=for-the-badge&logo=fedora&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-x86_64.rpm) | |
+| **Linux**: cualquier distribución | | [![Linux: AppImage](https://img.shields.io/badge/Linux-AppImage-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-x86_64.AppImage) [![Linux: comprimido .tar.gz](https://img.shields.io/badge/Linux-.tar.gz-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-x86_64.tar.gz) |
 
 Cómo instalar cada uno: [Instalar](#instalar). Si ya tienes la 3.0.1 o una anterior, instala esta encima
 (ver [Actualizaciones](#actualizaciones)).
@@ -53,13 +53,13 @@ Cómo instalar cada uno: [Instalar](#instalar). Si ya tienes la 3.0.1 o una ante
   En esos dos modos, el `.srt` que hubiera se sustituye, siempre con copia de seguridad.
 
 Este programa se ha creado utilizando como base la skill
-[`bajar-subtitulos-esp`](https://github.com/danimagan/bajar-subtitulos-esp) (para Claude
+[`bajar-subtitulos-esp`](https://github.com/dmgtools/bajar-subtitulos-esp) (para Claude
 Code, Codex y OpenCode).
 
 ## Instalar
 
 Descarga la última versión con los botones de [Descargar](#descargar) o desde
-[**Releases**](https://github.com/danimagan/bajar-subtitulos-esp-app/releases/latest).
+[**Releases**](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/latest).
 Windows y Linux tienen siempre el mismo número de versión, y el nombre de cada archivo empieza por el sistema (`…-windows-…` o `…-linux-…`). Cada
 Release trae estas mismas instrucciones resumidas (también las de desinstalar, en castellano y en
 inglés) en dos formatos, **`INSTALAR-<versión>.txt`** (para abrirlo con cualquier editor) e
@@ -165,17 +165,18 @@ código de este repositorio, y no lo subió nadie a mano. Para comprobarla, con
 [GitHub CLI](https://github.com/cli/cli):
 
 ```powershell
-gh attestation verify .\BajarSubtitulosESP-<versión>-windows-instalador.exe -R danimagan/bajar-subtitulos-esp-app
+gh attestation verify .\BajarSubtitulosESP-<versión>-windows-instalador.exe -R dmgtools/bajar-subtitulos-esp-app
 ```
 
 En Linux, igual con el archivo que hayas descargado:
 
 ```bash
-gh attestation verify BajarSubtitulosESP-<versión>-linux-x86_64.rpm -R danimagan/bajar-subtitulos-esp-app
+gh attestation verify BajarSubtitulosESP-<versión>-linux-x86_64.rpm -R dmgtools/bajar-subtitulos-esp-app
 ```
 
-Las versiones 3.0.1 y anteriores no tienen firma, y su atestación ya no se puede comprobar así, porque se
-publicaron cuando el repositorio estaba en otra dirección. Para ellas queda `SHA256SUMS.txt`.
+La 3.0.2 se publicó cuando el repositorio estaba en otra cuenta: su atestación se comprueba cambiando
+`-R dmgtools/bajar-subtitulos-esp-app` por `--owner danimagan`. La 3.0.1 y las anteriores no tienen firma, y su
+atestación ya no se puede comprobar. Para ellas queda `SHA256SUMS.txt`.
 
 ## Usar
 
@@ -380,10 +381,10 @@ app solo pregunta a GitHub por la última versión publicada, sin enviar nada tu
 
 > ❗ **Importante**
 >
-> **La 3.0.1 y las anteriores no se actualizan solas**, porque el proyecto ha cambiado de dirección en GitHub.
+> **La 3.0.2 y las anteriores no se actualizan solas**, porque el proyecto ha cambiado de dirección en GitHub.
 > [Descarga la última versión](#descargar) e instálala encima de la que tienes (con el AppImage, la portable o
 > el `.tar.gz`, usa la nueva en lugar de la antigua). Solo hace falta una vez: se conservan la configuración y
-> las cuentas, y desde la 3.0.2 las actualizaciones vuelven a ser automáticas.
+> las cuentas, y desde la 3.0.3 las actualizaciones vuelven a ser automáticas.
 
 ## Dónde guarda cada cosa
 
@@ -668,7 +669,7 @@ versión no publica nada. No lleva firma: la app lo comprueba con esa huella.
 
 Para comprobar a mano el actual (`traductor-en-es-1`): `sha256sum -c SHA256SUMS.txt`, y que la suma sea la de
 `subtitulos/modelo.py`. Su atestación se hizo con el repositorio en otra dirección y ya no se puede comprobar
-con `gh attestation verify … -R danimagan/bajar-subtitulos-esp-app`; la de los próximos, sí.
+con `gh attestation verify … -R dmgtools/bajar-subtitulos-esp-app`; la de los próximos, sí.
 
 Para publicar una versión:
 
