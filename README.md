@@ -15,14 +15,14 @@ Configuración.
 
 ## Descargar
 
-Versión **3.0.3**. Pulsa el botón de tu sistema y se descarga directamente:
+Versión **3.0.4**. Pulsa el botón de tu sistema y se descarga directamente:
 
 | Sistema | Para instalar | Sin instalar |
 |---|---|---|
-| **Windows** 10 y 11 | [![Windows: instalador .exe](https://img.shields.io/badge/Instalador-.exe-0078D4?style=for-the-badge)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-windows-instalador.exe) | [![Windows: portable .zip](https://img.shields.io/badge/Portable-.zip-0078D4?style=for-the-badge)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-windows-portable.zip) |
-| **Linux**: Ubuntu, Debian, Linux Mint… | [![Linux: paquete .deb](https://img.shields.io/badge/Paquete-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-amd64.deb) | |
-| **Linux**: Fedora, AlmaLinux, openSUSE… | [![Linux: paquete .rpm](https://img.shields.io/badge/Paquete-.rpm-51A2DA?style=for-the-badge&logo=fedora&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-x86_64.rpm) | |
-| **Linux**: cualquier distribución | | [![Linux: AppImage](https://img.shields.io/badge/Linux-AppImage-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-x86_64.AppImage) [![Linux: comprimido .tar.gz](https://img.shields.io/badge/Linux-.tar.gz-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.3/BajarSubtitulosESP-3.0.3-linux-x86_64.tar.gz) |
+| **Windows** 10 y 11 | [![Windows: instalador .exe](https://img.shields.io/badge/Instalador-.exe-0078D4?style=for-the-badge)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.4/BajarSubtitulosESP-3.0.4-windows-instalador.exe) | [![Windows: portable .zip](https://img.shields.io/badge/Portable-.zip-0078D4?style=for-the-badge)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.4/BajarSubtitulosESP-3.0.4-windows-portable.zip) |
+| **Linux**: Ubuntu, Debian, Linux Mint… | [![Linux: paquete .deb](https://img.shields.io/badge/Paquete-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.4/BajarSubtitulosESP-3.0.4-linux-amd64.deb) | |
+| **Linux**: Fedora, AlmaLinux, openSUSE… | [![Linux: paquete .rpm](https://img.shields.io/badge/Paquete-.rpm-51A2DA?style=for-the-badge&logo=fedora&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.4/BajarSubtitulosESP-3.0.4-linux-x86_64.rpm) | |
+| **Linux**: cualquier distribución | | [![Linux: AppImage](https://img.shields.io/badge/Linux-AppImage-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.4/BajarSubtitulosESP-3.0.4-linux-x86_64.AppImage) [![Linux: comprimido .tar.gz](https://img.shields.io/badge/Linux-.tar.gz-2E7D32?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/dmgtools/bajar-subtitulos-esp-app/releases/download/v3.0.4/BajarSubtitulosESP-3.0.4-linux-x86_64.tar.gz) |
 
 Cómo instalar cada uno: [Instalar](#instalar). Si ya tienes la 3.0.1 o una anterior, instala esta encima
 (ver [Actualizaciones](#actualizaciones)).
@@ -384,7 +384,7 @@ app solo pregunta a GitHub por la última versión publicada, sin enviar nada tu
 > **La 3.0.2 y las anteriores no se actualizan solas**, porque el proyecto ha cambiado de dirección en GitHub.
 > [Descarga la última versión](#descargar) e instálala encima de la que tienes (con el AppImage, la portable o
 > el `.tar.gz`, usa la nueva en lugar de la antigua). Solo hace falta una vez: se conservan la configuración y
-> las cuentas, y desde la 3.0.3 las actualizaciones vuelven a ser automáticas.
+> las cuentas, y desde la 3.0.4 las actualizaciones vuelven a ser automáticas.
 
 ## Dónde guarda cada cosa
 

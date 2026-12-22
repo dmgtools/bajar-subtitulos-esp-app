@@ -3,7 +3,7 @@
 English version of the release notes, shown by the app when it is in English. Earlier versions are
 only in Spanish: see [CHANGELOG.md](CHANGELOG.md).
 
-## 3.0.3
+## 3.0.4
 
 - **The project has a new address on GitHub**: it is now at `github.com/dmgtools/bajar-subtitulos-esp-app`, and
   that is where the app looks for its updates and for the translator.

@@ -6,3 +6,5 @@ cryptography==50.0.2
 # Traducción sin conexión (modo «Castellano traducido del inglés»; ver subtitulos/traducir.py).
 ctranslate2==4.9.1
 sentencepiece==0.2.3
+# La trae subliminal (knowit). Fijada: la 8.0.0 pide libpsl, que no tienen todos los Linux.
+pymediainfo==7.0.1
