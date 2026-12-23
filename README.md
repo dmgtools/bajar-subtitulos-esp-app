@@ -1,4 +1,4 @@
-# Bajar Subtítulos ESP
+# <img src="docs/icono.svg" alt="" width="48" height="48" align="center"> Bajar Subtítulos ESP
 
 Aplicación de escritorio para **Windows 10 y 11** y para **Linux** que descarga subtítulos en
 **castellano (español de España)** para tus series y películas. Arrastras un vídeo o una carpeta a la
