@@ -1,5 +1,11 @@
 # <img src="docs/icono.svg" alt="" width="48" height="48" align="center"> Bajar Subtítulos ESP
 
+> ⚠️ **Aviso: úsalo bajo tu propia responsabilidad**
+>
+> Este proyecto se ofrece «tal cual», sin garantías de ningún tipo. Si lo clonas, lo descargas o lo usas, la
+> responsabilidad es solo tuya: en la medida en que lo permita la ley, el autor no responde de los daños, las pérdidas
+> de datos ni otros problemas que pueda causar.
+
 Aplicación de escritorio para **Windows 10 y 11** y para **Linux** que descarga subtítulos en
 **castellano (español de España)** para tus series y películas. Arrastras un vídeo o una carpeta a la
 ventana y se ocupa de todo, sin preguntas. También funciona con el botón derecho del ratón en el
